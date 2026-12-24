@@ -1,0 +1,17 @@
+import * as fs from 'node:fs/promises';
+import path from 'node:path';
+import os from 'node:os';
+import { Engine } from './src/engine';
+import { macHost } from './src/mac-host';
+import { importExistingPair } from './src/migration';
+const library = path.join(os.homedir(), 'Library'), support = path.join(library, 'Application Support'), root = path.join(support, 'Profile Switcher');
+if (await macHost.running({ appPath: '/Applications/Profile Switcher.app' } as any)) throw new Error('Quit Profile Switcher before importing.');
+const engine = await new Engine(root, library, { ...macHost, launch: async () => {} }).init();
+const entry = engine.state.apps.find(e => e.bundleId === 'com.bambulab.bambu-studio');
+if (!entry) throw new Error('Add Bambu Studio to Profile Switcher first.');
+if (entry.profiles[0].name !== 'Personal' || entry.profiles[1].name !== 'School') throw new Error('Expected the existing Personal / School profile pair.');
+const allowed = ['BambuStudio.conf', 'BambuNetworkEngine.conf', 'user', 'printers', 'system', 'certs', 'hms'];
+if (entry.paths.some(p => path.dirname(p) !== path.join(support, 'BambuStudio') || !allowed.includes(path.basename(p)))) throw new Error('The selected Bambu locations do not match this import.');
+if (await macHost.running(entry)) throw new Error('Quit Bambu Studio to import safely.');
+const result = await importExistingPair(engine, entry.id, [path.join(support, 'PersonalBambuStudio'), path.join(support, 'SchoolBambuStudio')], path.join(root, 'imports', 'bambu-existing.json'));
+console.log(JSON.stringify(result, null, 2));

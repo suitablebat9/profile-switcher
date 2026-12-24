@@ -1,0 +1,21 @@
+{
+  "name": "profile-switcher",
+  "productName": "Profile Switcher",
+  "version": "1.0.0",
+  "private": true,
+  "main": "dist/main.cjs",
+  "scripts": {
+    "build": "bun build.ts",
+    "test": "bun test",
+    "typecheck": "tsc --noEmit",
+    "start": "electron .",
+    "package": "bun package.ts"
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "electron": "45.8.2",
+    "sharp": "^0.35.6",
+    "typescript": "latest"
+  },
+  "trustedDependencies": ["electron"]
+}

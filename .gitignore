@@ -1,0 +1,17 @@
+node_modules/
+dist/
+release/
+work/
+.package-result.json
+.DS_Store
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.dmg
+*.app/
+snapshots/
+imports/
+state.json
+transaction.json
