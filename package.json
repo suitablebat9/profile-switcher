@@ -9,11 +9,17 @@
     "test": "bun test",
     "typecheck": "tsc --noEmit",
     "start": "electron .",
-    "package": "bun package.ts"
+    "package": "bun package.ts",
+    "site:build": "bun site/build.ts",
+    "site:serve": "bun site/serve.ts"
   },
   "devDependencies": {
     "@types/bun": "latest",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
     "electron": "45.8.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "sharp": "^0.35.6",
     "typescript": "latest"
   },

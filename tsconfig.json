@@ -4,5 +4,5 @@
     "esModuleInterop": true, "skipLibCheck": true, "lib": ["ES2022", "DOM"],
     "types": ["bun"], "noEmit": true
   },
-  "include": ["src/**/*.ts", "test/**/*.ts", "*.ts"]
+  "include": ["src/**/*.ts", "test/**/*.ts", "site/**/*.ts", "*.ts"]
 }

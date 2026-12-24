@@ -6,7 +6,9 @@ Profile Switcher is a macOS app for keeping two saved local setups of a compatib
 
 ## Get started
 
-The repository currently provides source code. There isn't a packaged GitHub release yet.
+Download the Apple Silicon installer from [GitHub Releases](https://github.com/suitablebat9/profile-switcher/releases/latest), open the DMG, and drag Profile Switcher into Applications. Release notes and a SHA-256 checksum are included. The repository is private, so downloads require GitHub repository access.
+
+### Build from source
 
 Build on macOS with [Bun](https://bun.sh/) and the Xcode command-line tools installed. The current build has been tested on Apple Silicon with macOS 27.2.1 and Bun 1.4.5. The Electron runtime requires macOS 13 or later; other macOS versions and Intel builds haven't been verified.
 
@@ -65,6 +67,10 @@ bun run package
 The installer is written to `release/Profile Switcher.dmg`. Open it and drag the app into Applications. `PROFILE_SWITCHER_OUTPUT_DIR` selects a different output directory. Builds use the architecture of the installed Electron dependency and are ad-hoc signed, not Apple notarized.
 
 See [development notes](docs/development.md) for the source layout and packaging details.
+
+## Download website
+
+The matching static download page is in `site/`. Run `bun run site:build` and `bun run site:serve` to preview it at `http://127.0.0.1:4320/profile-switcher/`. See [website notes](docs/website.md) for release metadata and hosting requirements.
 
 ## Dependencies
 
