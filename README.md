@@ -6,6 +6,8 @@ Profile Switcher is a macOS app for keeping two saved local setups of a compatib
 
 ## Get started
 
+The menu bar icon detects the foreground application. Choose its saved profile to switch, or choose **Create profiles…** to open setup for that app. Closing the window keeps the menu bar available; **Quit Profile Switcher** exits. Foreground detection uses application identity only and needs no Accessibility permission.
+
 Download the Apple Silicon installer from [GitHub Releases](https://github.com/suitablebat9/profile-switcher/releases/latest), open the DMG, and drag Profile Switcher into Applications. Release notes and a SHA-256 checksum are included. The repository is private, so downloads require GitHub repository access.
 
 ### Build from source

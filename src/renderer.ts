@@ -1,6 +1,8 @@
 type Result = { ok: boolean; value?: any; error?: string };
 declare global { interface Window { profiles: Record<string, (...args: any[]) => Promise<Result>>; } }
 const api = window.profiles;
+api.onSetup((value: any) => { draft = { ...value, names: ['Personal', 'Work'] }; error = ''; render(); document.getElementById('name0')?.focus(); });
+api.onUpdated((value: any) => { state = value; render(); });
 let state: any = { apps: [] }, selected = '', busy = false, message = '', error = '', query = '';
 let draft: any = null, renaming = false;
 const root = document.querySelector('#app')!;

@@ -10,7 +10,8 @@ export async function createBundle(output: string, name: string, identifier: str
   }
   await fs.cp('node_modules/electron/dist/Electron.app', output, { recursive: true, verbatimSymlinks: true });
   const contents = path.join(output, 'Contents'), info = path.join(contents, 'Info.plist');
-  for (const [key, value] of Object.entries({ CFBundleName: name, CFBundleDisplayName: name, CFBundleIdentifier: identifier, CFBundleShortVersionString: '1.0.0', CFBundleVersion: '1.0.0' })) execFileSync('/usr/libexec/PlistBuddy', ['-c', `Set :${key} ${value}`, info]);
+  const version = (await Bun.file('package.json').json()).version;
+  for (const [key, value] of Object.entries({ CFBundleName: name, CFBundleDisplayName: name, CFBundleIdentifier: identifier, CFBundleShortVersionString: version, CFBundleVersion: version })) execFileSync('/usr/libexec/PlistBuddy', ['-c', `Set :${key} ${value}`, info]);
   await fs.rm(path.join(contents, 'Resources', 'default_app.asar'), { force: true });
   await fs.copyFile('node_modules/electron/dist/LICENSE', path.join(contents, 'Resources', 'Electron-LICENSE'));
   await fs.copyFile('node_modules/electron/dist/LICENSES.chromium.html', path.join(contents, 'Resources', 'Chromium-LICENSES.html'));

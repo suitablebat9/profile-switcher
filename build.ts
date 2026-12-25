@@ -1,5 +1,7 @@
 import * as fs from 'node:fs/promises';
+import sharp from 'sharp';
 await fs.mkdir('dist', { recursive: true });
+await sharp(Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 18 18"><g fill="none" stroke="black" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5h14m-4-4 4 4-4 4M16 13H2m4-4-4 4 4 4"/></g></svg>')).png().toFile('dist/tray.png');
 for (const entry of ['main', 'preload']) {
   const result = await Bun.build({ entrypoints: [`src/${entry}.ts`], outdir: 'dist', naming: `${entry}.cjs`, target: 'node', format: 'cjs', external: ['electron'], minify: false });
   if (!result.success) throw new Error(result.logs.join('\n'));

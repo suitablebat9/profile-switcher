@@ -1,5 +1,7 @@
 import { contextBridge, ipcRenderer } from 'electron';
 contextBridge.exposeInMainWorld('profiles', {
+  onSetup: (callback: (value: unknown) => void) => { ipcRenderer.on('setup-app', (_event, value) => callback(value)); },
+  onUpdated: (callback: (value: unknown) => void) => { ipcRenderer.on('profiles-updated', (_event, value) => callback(value)); },
   state: () => ipcRenderer.invoke('state'),
   chooseApp: () => ipcRenderer.invoke('choose-app'),
   chooseData: () => ipcRenderer.invoke('choose-data'),

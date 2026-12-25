@@ -2,10 +2,11 @@ import { createElement as h, type ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import * as fs from 'node:fs/promises';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 import { css } from './style';
 
-const directory = path.dirname(import.meta.path), out = path.join(directory, 'dist');
+const directory = path.dirname(fileURLToPath(import.meta.url)), out = path.join(directory, 'dist');
 const release = JSON.parse(await fs.readFile(path.join(directory, 'release.json'), 'utf8'));
 if (!/^\d+\.\d+\.\d+$/.test(release.version) || !/^Profile-Switcher-[\d.]+-arm64\.dmg$/.test(release.file)) throw new Error('Invalid release metadata.');
 const repository = 'https://github.com/suitablebat9/profile-switcher';

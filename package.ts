@@ -9,7 +9,7 @@ const output = path.join(image, 'Profile Switcher.app');
 const appDir = await createBundle(output, 'Profile Switcher', 'local.profileswitcher.desktop');
 await fs.cp('dist', path.join(appDir, 'dist'), { recursive: true });
 await fs.copyFile('dist/AppIcon.icns', path.join(output, 'Contents', 'Resources', 'electron.icns'));
-await fs.writeFile(path.join(appDir, 'package.json'), JSON.stringify({ name: 'profile-switcher', productName: 'Profile Switcher', version: '1.0.0', main: 'dist/main.cjs' }));
+await fs.writeFile(path.join(appDir, 'package.json'), JSON.stringify({ name: 'profile-switcher', productName: 'Profile Switcher', version: (await Bun.file('package.json').json()).version, main: 'dist/main.cjs' }));
 await sealBundle(output);
 await fs.symlink('/Applications', path.join(image, 'Applications'));
 const outputDir = process.env.PROFILE_SWITCHER_OUTPUT_DIR ? path.resolve(process.env.PROFILE_SWITCHER_OUTPUT_DIR) : path.resolve('release');
