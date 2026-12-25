@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.1 — 2026-12-24
+<!-- release: 30d49321a1c43b6383c5d226f268006be6a8fed4 -->
+
+Link the download website to the verified 1.2.0 menu bar installer (ISC-25).
+
 ## 1.2.0 — 2026-12-24
 <!-- release: 80fe8f8e28a1f7d5a91304c2ac50e18157192d3b -->
 
