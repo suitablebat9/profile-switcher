@@ -8,7 +8,8 @@ beforeAll(async () => { await import('../site/build'); }, 120_000);
 test('download links and access note match the release contract', async () => {
   const html = await fs.readFile(path.join(directory, 'index.html'), 'utf8'), release = await Bun.file('site/release.json').json();
   expect(html).toContain(`https://github.com/suitablebat9/profile-switcher/releases/download/v${release.version}/${release.file}`);
-  expect(html).toContain('GitHub repository access is required'); expect(html).toContain('Not Apple-notarized'); expect(html).toContain('Apple Silicon');
+  if (release.private) expect(html).toContain('GitHub repository access is required'); else expect(html).not.toContain('GitHub repository access is required');
+  expect(html.toLowerCase()).not.toContain('bambu'); expect(html).toContain('Not Apple-notarized'); expect(html).toContain('Apple Silicon');
   expect(html).not.toContain('works with every app'); expect(release.sha256).toMatch(/^[a-f0-9]{64}$/);
 });
 test('relative assets and internal anchors resolve', async () => {

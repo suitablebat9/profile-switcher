@@ -16,7 +16,7 @@ The preview is available at `http://127.0.0.1:4320/profile-switcher/` and the ro
 
 `site/release.json` records the installer version, filename, size, SHA-256 digest, and repository visibility. The download URL is generated from that version and filename. Keep the metadata aligned with GitHub Releases.
 
-The repository and its releases are currently private. The page states that downloads require GitHub repository access. A public website does not make a private GitHub installer public. Do not put an access token in the page or its links.
+When the repository is public, the installer is available without GitHub sign-in. If visibility is changed, update the release metadata and verify the download access. Never put an access token in the page or its links.
 
 ## Hosting
 
@@ -24,6 +24,6 @@ The intended URL is `https://software.pcb-studios.com/profile-switcher/`. Set `P
 
 Serve `/profile-switcher` as a redirect to `/profile-switcher/`, preserve the 404 status for missing paths, and apply the generated `_headers` on hosts that support them. Publish the complete `site/dist/` directory. Adding this page must preserve existing software routes and redirects.
 
-The published site is [Profile Switcher](https://software.pcb-studios.com/profile-switcher/). Its static files are served through the software gateway, which preserves this route prefix. The [original Worker URL](https://pcbstudios-profile-switcher.carsondaniel16.workers.dev/profile-switcher/) remains available. The canonical URL is the software-domain route. The gateway does not forward credentials or cookies; the private GitHub release still requires repository access.
+The published site is [Profile Switcher](https://software.pcb-studios.com/profile-switcher/). Its static files are served through the software gateway, which preserves this route prefix. The original hosted address remains available. The canonical URL is the software-domain route. The gateway does not forward credentials or cookies; the installer is linked directly from GitHub Releases.
 
 The Vite configuration prepares the static files automatically before deployment. Cloudflare configuration contains no credentials. Use the authorized deployment tooling for the hosting account.

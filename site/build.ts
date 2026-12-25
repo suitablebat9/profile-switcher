@@ -19,7 +19,7 @@ const question = (title: string, body: string) => h('details', null, h('summary'
 const sourceItems = [
   ['Saved profiles', 'Keep separate local settings for personal, school, or work use. Add as many profiles as you need, name them, and switch from the app or menu bar.'],
   ['Save before switching', 'The app quits before its selected data is saved. The other profile is restored, then the app reopens. Interrupted switches have a recovery journal.'],
-  ['Choose the included data', 'Review detected settings files and folders when adding an app. Bambu Studio has its own adapter, with plugins, logs, and caches left shared.']
+  ['Choose the included data', 'Review detected settings files and folders when adding an app, and include additional supported locations as needed.']
 ];
 const content = h('div', { className: 'site' },
   h('header', { className: 'nav' }, link('https://pcb-studios.com', 'PCBStudios', 'brand'), h('span', { className: 'nav-divider', 'aria-hidden': true }, '/'), h('span', { className: 'nav-product' }, 'Profile Switcher'), link(repository, 'GitHub ↗', 'nav-source')),
@@ -44,8 +44,7 @@ const content = h('div', { className: 'site' },
     h('section', { className: 'questions' }, h('h2', null, 'Before you use it'),
       question('Does it work with every app?', 'No. It switches selected local files, not the whole macOS identity. Keychain credentials, cloud settings, standalone macOS preference files, shared background services, and data elsewhere remain shared. Sandboxed apps and unsafe data locations are refused.'),
       question('Where are my profiles stored?', 'Snapshots stay in Profile Switcher’s local Application Support folder. They can contain app session data, so treat them as private. They are not separately encrypted, and snapshots are retained on every switch without automatic cleanup.'),
-      question('What happens if a switch is interrupted?', 'The recovery journal restores the previous files before another switch is allowed. If the target app is still running, quit it and reopen Profile Switcher. Original source folders used for an import are left unchanged.'),
-      question('Can I import my existing Bambu setups?', 'The source repository includes a command for an existing Personal / School pair. It retains the current live settings in a recovery snapshot, copies supported settings from both source folders, and verifies the result. Plugins, logs, and caches remain shared.')),
+      question('What happens if a switch is interrupted?', 'The recovery journal restores the previous files before another switch is allowed. If the target app is still running, quit it and reopen Profile Switcher. Original source folders used for an import are left unchanged.')),
     h('section', { className: 'closing' }, h('h2', null, 'Get Profile Switcher'), link(download, 'Download for Mac ↓', 'download'), link(releasePage, 'Release notes & checksum', 'release-link'))),
   h('footer', null, h('span', null, 'Profile Switcher by PCBStudios'), h('div', null, link('https://software.pcb-studios.com/cursor-clip/', 'Cursor Clip'), link('https://software.pcb-studios.com/cursor-keep/', 'Cursor Keep'), link(repository, 'GitHub'))));
 

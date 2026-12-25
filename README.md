@@ -22,7 +22,7 @@ The Apple Silicon installer requires macOS 13 or later. It has been tested on ma
 2. Open the DMG and drag Profile Switcher to Applications.
 3. Open the app and select **Add app** to configure your first profiles.
 
-Downloads require access to the private repository. Releases are locally signed, not Apple-notarized. If macOS blocks the app, follow [Apple's instructions](https://support.apple.com/guide/mac-help/open-a-mac-app-from-an-unidentified-developer-mh40616/mac) only if you trust the source.
+Releases are locally signed, not Apple-notarized. If macOS blocks the app, follow [Apple's instructions](https://support.apple.com/guide/mac-help/open-a-mac-app-from-an-unidentified-developer-mh40616/mac) only if you trust the source.
 
 ## Use
 
@@ -39,11 +39,9 @@ Profile Switcher separates selected local files, not the entire macOS identity. 
 
 Sandboxed apps, symbolic links, special files and secret environment files are refused. The selected app must quit fully before replacement; Profile Switcher never force-quits it. Foreground detection uses app identity and does not require Accessibility permission.
 
-Bambu Studio has a dedicated adapter for its configuration and profile directories, with plugins, logs and caches left shared. Existing local profiles can be imported using the [legacy Bambu import guide](docs/bambu-import.md).
-
 Snapshots stay on the Mac and are not separately encrypted. They may contain session data and accumulate as profiles are switched. See [storage and recovery](docs/storage-and-recovery.md) for backup and recovery details.
 
-Existing profile pairs load unchanged. Adding more profiles upgrades the profile database to version 2; use the current app version, since older releases refuse this format. The legacy pair importer refuses expanded profiles.
+Existing profile pairs load unchanged. Adding more profiles upgrades the profile database to version 2; use the current app version, since older releases refuse this format.
 
 ## Development
 

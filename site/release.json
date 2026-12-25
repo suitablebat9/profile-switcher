@@ -3,5 +3,5 @@
   "file": "Profile-Switcher-1.3.0-arm64.dmg",
   "sha256": "e11cf442838178d699a8970844fe9d6f5e8adb03101708e48d42a9b5540c5a63",
   "bytes": 131983813,
-  "private": true
+  "private": false
 }
