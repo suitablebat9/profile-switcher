@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.1 — 2026-12-24
+<!-- release: fdf545fd732e94983dbf0a82da7d50f1a17ee382 -->
+
+Update the website download to Profile Switcher 1.3.0 (ISC-25, ISC-33).
+
 ## 1.3.0 — 2026-12-24
 <!-- release: 28491173193badb573dd25f5e90095d77f3a409b -->
 
