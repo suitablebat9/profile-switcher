@@ -24,6 +24,6 @@ The intended URL is `https://software.pcb-studios.com/profile-switcher/`. Set `P
 
 Serve `/profile-switcher` as a redirect to `/profile-switcher/`, preserve the 404 status for missing paths, and apply the generated `_headers` on hosts that support them. Publish the complete `site/dist/` directory. Adding this page must preserve existing software routes and redirects.
 
-The published site is [Profile Switcher](https://pcbstudios-profile-switcher.carsondaniel16.workers.dev/profile-switcher/). The software-domain route could not be configured with the available Cloudflare permissions, so the Worker URL is currently authoritative. Existing software gateway routes remain unchanged.
+The published site is [Profile Switcher](https://software.pcb-studios.com/profile-switcher/). Its static files are served through the software gateway, which preserves this route prefix. The [original Worker URL](https://pcbstudios-profile-switcher.carsondaniel16.workers.dev/profile-switcher/) remains available. The canonical URL is the software-domain route. The gateway does not forward credentials or cookies; the private GitHub release still requires repository access.
 
 The Vite configuration prepares the static files automatically before deployment. Cloudflare configuration contains no credentials. Use the authorized deployment tooling for the hosting account.

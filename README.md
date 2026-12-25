@@ -1,83 +1,64 @@
 # Profile Switcher
 
-Profile Switcher is a macOS app for keeping saved local setups of a compatible application, with no built-in limit on profile count. It saves the active settings, restores the selected profile, and reopens the app without switching macOS accounts.
+Profile Switcher is a macOS app for saving and switching between local profiles of compatible apps without changing macOS accounts. It saves the current settings, restores the selected profile and reopens the app.
 
-![Profile Switcher showing two profiles with sample data](docs/images/profile-switcher.png)
+[Download Profile Switcher](https://software.pcb-studios.com/profile-switcher/) · [Releases and checksums](https://github.com/suitablebat9/profile-switcher/releases/latest)
 
-## Get started
+![Profile Switcher showing sample profiles](docs/images/profile-switcher.png)
 
-The menu bar icon detects the foreground application. Choose its saved profile to switch, or choose **Create profiles…** to open setup for that app. Closing the window keeps the menu bar available; **Quit Profile Switcher** exits. Foreground detection uses application identity only and needs no Accessibility permission.
+## Features
 
-Download the Apple Silicon installer from [GitHub Releases](https://github.com/suitablebat9/profile-switcher/releases/latest), open the DMG, and drag Profile Switcher into Applications. Release notes and a SHA-256 checksum are included. The repository is private, so downloads require GitHub repository access.
+- Save as many named profiles per app as needed, with no built-in profile limit.
+- Switch profiles from the app or menu bar. The menu bar detects the foreground app and offers its profiles.
+- Save the outgoing profile automatically before restoring another one.
+- Choose which local settings files and folders belong to each profile.
+- Keep recovery snapshots and recover from interrupted switches.
 
-### Build from source
+## Install
 
-Build on macOS with [Bun](https://bun.sh/) and the Xcode command-line tools installed. The current build has been tested on Apple Silicon with macOS 27.2.1 and Bun 1.4.5. The Electron runtime requires macOS 13 or later; other macOS versions and Intel builds haven't been verified.
+The Apple Silicon installer requires macOS 13 or later. It has been tested on macOS 27.2.1; other versions and Intel Macs have not been verified.
+
+1. Download the DMG from the [website](https://software.pcb-studios.com/profile-switcher/) or [GitHub Releases](https://github.com/suitablebat9/profile-switcher/releases/latest).
+2. Open the DMG and drag Profile Switcher to Applications.
+3. Open the app and select **Add app** to configure your first profiles.
+
+Downloads require access to the private repository. Releases are locally signed, not Apple-notarized. If macOS blocks the app, follow [Apple's instructions](https://support.apple.com/guide/mac-help/open-a-mac-app-from-an-unidentified-developer-mh40616/mac) only if you trust the source.
+
+## Use
+
+- **Add app:** Select an installed application, name the initial profiles and review its detected settings files or folders. The first profile keeps the current settings; the second starts empty.
+- **Add location:** Include additional app-specific data from Application Support or Caches during setup.
+- **Add profile:** Create more fresh profiles without changing the active settings.
+- **Switch:** Save any open documents, then choose a profile. Profile Switcher quits the selected app gracefully, saves its files, restores the destination profile and reopens it.
+- **Rename, Backups and Data & compatibility:** Manage profile names, view snapshots and review selected locations.
+- **Menu bar:** Switch the foreground app or select **Create profiles…**. Closing the window leaves the menu bar running. Choose **Quit Profile Switcher** to exit.
+
+## Compatibility and storage
+
+Profile Switcher separates selected local files, not the entire macOS identity. Keychain credentials, cloud settings, standalone preference files, shared background services and files outside the selected locations remain shared. Separate account sign-ins are not guaranteed.
+
+Sandboxed apps, symbolic links, special files and secret environment files are refused. The selected app must quit fully before replacement; Profile Switcher never force-quits it. Foreground detection uses app identity and does not require Accessibility permission.
+
+Bambu Studio has a dedicated adapter for its configuration and profile directories, with plugins, logs and caches left shared. Existing local profiles can be imported using the [legacy Bambu import guide](docs/bambu-import.md).
+
+Snapshots stay on the Mac and are not separately encrypted. They may contain session data and accumulate as profiles are switched. See [storage and recovery](docs/storage-and-recovery.md) for backup and recovery details.
+
+Existing profile pairs load unchanged. Adding more profiles upgrades the profile database to version 2; use the current app version, since older releases refuse this format. The legacy pair importer refuses expanded profiles.
+
+## Development
+
+Build on macOS with [Bun](https://bun.sh/) and Xcode Command Line Tools.
 
 ```sh
 git clone https://github.com/suitablebat9/profile-switcher.git
 cd profile-switcher
 bun install --frozen-lockfile
+bun run typecheck
+bun test
 bun run build
 bun run start
 ```
 
-Quit any installed copy before running from source. Development and installed copies use the same local profile store.
+Quit an installed copy before running from source; both copies use the same profile store. The tests use disposable fixtures. For packaging, development and release details, see [development notes](docs/development.md) and [changelog](CHANGELOG.md).
 
-## Use
-
-1. Click **Add app** and choose an installed application.
-2. Name the initial profiles and review the detected settings files or folders. **Add location** selects additional app-specific data inside `~/Library/Application Support` or `~/Library/Caches`.
-
-Use **Add profile** in the application or menu bar to create more profiles. Each starts fresh; creating it leaves the current profile and live files unchanged. All profiles appear in the list and menu bar. Storage use grows with the selected app data and retained snapshots.
-
-Existing pairs load unchanged. Once profiles are added, the database uses version 2 so older releases refuse to open it rather than mishandle additional profiles. Keep the current app version when using expanded profiles. The legacy Personal / School import command supports pair-only entries and refuses expanded entries without changing them.
-3. Confirm setup. The first profile keeps the current settings; the second starts empty.
-4. Click **Switch** beside the other profile. Save any open documents when the app asks, then let it quit and reopen.
-
-**Rename** changes profile names. **Backups** opens saved snapshots. **Data & compatibility** lists the locations included in that app's profiles.
-
-Snapshots are retained on each switch, so disk usage grows over time. There is no automatic cleanup. See [storage and recovery](docs/storage-and-recovery.md) before changing saved data manually.
-
-## Compatibility
-
-Profiles separate the selected local files. They don't create separate macOS identities or guarantee a separate login for every app. Keychain credentials, cloud settings, standalone macOS preference files, shared background services, and files elsewhere remain shared.
-
-Sandboxed apps are refused in this version. Selected data containing symbolic links, special files, or secret environment files is also refused. Apps must quit fully before their files can be replaced; the switcher never force-quits them.
-
-Bambu Studio has an adapter for its configuration files and profile directories. Plugins, logs, and caches stay shared. A separate [legacy Bambu import command](docs/bambu-import.md) can import an existing Personal / School pair.
-
-## Development
-
-```sh
-bun run typecheck
-bun test
-```
-
-The suite covers profile round trips, interrupted transactions, path restrictions, concurrent operations, Bambu imports, interface copy, and palette contrast. It uses disposable fixtures, not configured application profiles.
-
-For a real macOS quit/relaunch test against a disposable application:
-
-```sh
-bun native-check.ts
-```
-
-To build a locally signed disk image:
-
-```sh
-bun run build
-bun icon.ts
-bun run package
-```
-
-The installer is written to `release/Profile Switcher.dmg`. Open it and drag the app into Applications. `PROFILE_SWITCHER_OUTPUT_DIR` selects a different output directory. Builds use the architecture of the installed Electron dependency and are ad-hoc signed, not Apple notarized.
-
-See [development notes](docs/development.md) for the source layout and packaging details.
-
-## Download website
-
-The matching static download page is in `site/`. Run `bun run site:build` and `bun run site:serve` to preview it at `http://127.0.0.1:4320/profile-switcher/`. See [website notes](docs/website.md) for release metadata and hosting requirements.
-
-## Dependencies
-
-The app uses Electron. Bun builds the TypeScript sources, and Sharp renders the application icon during packaging. Packaged apps include Electron and Chromium license notices. No project license has been selected.
+Profile Switcher uses Electron, React and TypeScript. Packaged apps include Electron and Chromium license notices. No project license has been selected.
