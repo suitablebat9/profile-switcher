@@ -17,6 +17,48 @@ afterEach(async () => { await fs.rm(base, { recursive: true, force: true }); });
 const add = (paths = [data], bundleId = 'example.fixture') => engine.add({ name: 'Fixture', appPath: `/Applications/${bundleId}.app`, bundleId, paths, names: ['Personal', 'Work'] });
 const read = () => fs.readFile(path.join(data, 'settings.json'), 'utf8');
 
+test('expanded profiles persist without changing existing pair snapshots or live data', async () => {
+  const e = await add(); const original = structuredClone(e);
+  const bytes = await fs.readFile(engine.stateFile);
+  const reopened = await new Engine(root, library, host).init();
+  expect(reopened.get(e.id)).toEqual(original); expect(await fs.readFile(engine.stateFile)).toEqual(bytes);
+  for (let i = 2; i < 128; i++) await engine.addProfile(e.id, `Profile ${i + 1}`);
+  expect(e.profiles).toHaveLength(128); expect(e.profiles.slice(0, 2)).toEqual(original.profiles);
+  expect(e.active).toBe(0); expect(await read()).toBe('personal-original'); expect(launches).toBe(0);
+  const loaded = await new Engine(root, library, host).init();
+  expect(loaded.get(e.id).profiles).toHaveLength(128); expect(loaded.state.version).toBe(2);
+  await loaded.rename(e.id, e.profiles.map((_, i) => `Renamed ${i}`));
+  expect((await new Engine(root, library, host).init()).get(e.id).profiles[127].name).toBe('Renamed 127');
+});
+test('arbitrary profile indexes round trip edited data and reject invalid targets', async () => {
+  const e = await add(); await engine.addProfile(e.id, 'Third'); await engine.addProfile(e.id, 'Fourth');
+  for (const target of [2, 3, 1]) { await engine.switch(e.id, target); await fs.mkdir(data, {recursive:true}); await fs.writeFile(path.join(data,'settings.json'), `value-${target}`); }
+  for (const target of [0, 3, 2, 1, 3]) { await engine.switch(e.id, target); expect(await read()).toBe(target === 0 ? 'personal-original' : `value-${target}`); }
+  for (const target of [-1, 4, 0.5, NaN, Infinity]) await expect(engine.switch(e.id, target)).rejects.toThrow('Invalid profile');
+});
+for (const point of ['after-backup-0', 'after-install-0', 'before-commit']) test(`third-profile rollback preserves actual previous profile at ${point}`, async () => {
+  const e = await add(); await engine.addProfile(e.id, 'Third'); await engine.addProfile(e.id, 'Fourth');
+  await engine.switch(e.id, 3); await fs.mkdir(data); await fs.writeFile(path.join(data,'settings.json'), 'fourth-edited');
+  engine.fault = step => { if (step === point) throw new Error('interrupted'); };
+  await expect(engine.switch(e.id, 2)).rejects.toThrow('interrupted');
+  const reopened = await new Engine(root, library, host).init();
+  expect(reopened.get(e.id).active).toBe(3); expect(await read()).toBe('fourth-edited');
+});
+test('new journal restores a non-binary previous index after restart', async () => {
+  const e = await add(); await engine.addProfile(e.id, 'Third'); await engine.addProfile(e.id, 'Fourth');
+  const backup = path.join(path.dirname(data), '.profiles-backup-restart-0'), stage = path.join(path.dirname(data), '.profiles-stage-restart-0');
+  await fs.rename(data, backup); await fs.mkdir(data); await fs.writeFile(path.join(data,'settings.json'),'wrong');
+  e.active = 2; await atomicJSON(engine.stateFile, engine.state);
+  await atomicJSON(engine.journalFile, {entryId:e.id,target:2,previousActive:3,phase:'prepared',items:[{live:data,backup,stage,existed:true,installAttempted:true}]});
+  const reopened = await new Engine(root, library, host).init(); expect(reopened.get(e.id).active).toBe(3); expect(await read()).toBe('personal-original');
+});
+test('registration accepts arbitrary profile counts and append validates names without mutation', async () => {
+  const e = await engine.add({name:'Fixture',appPath:'/Applications/Fixture.app',bundleId:'example.fixture',paths:[data],names:Array.from({length:10},(_,i)=>`Profile ${i}`)});
+  expect(e.profiles).toHaveLength(10);
+  for (const name of ['', '   ', 'x'.repeat(41)]) await expect(engine.addProfile(e.id,name)).rejects.toThrow();
+  expect(e.profiles).toHaveLength(10); expect(await read()).toBe('personal-original');
+});
+
 test('registration saves current files, creates empty second profile, and persists names', async () => {
   const e = await add(); expect(e.active).toBe(0); expect(e.profiles[0].snapshot).toBeTruthy(); expect(e.profiles[1].snapshot).toBeNull();
   expect(await read()).toBe('personal-original');

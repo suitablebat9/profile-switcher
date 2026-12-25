@@ -27,6 +27,7 @@ type Receipt = {
 };
 export async function importExistingPair(engine: Engine, id: string, roots: [string, string], receiptFile: string, fault?: (step: string) => void) {
   let e = engine.get(id);
+  if (e.profiles.length !== 2 || ![0, 1].includes(e.active)) throw new Error('The legacy pair import requires an application with exactly two profiles. Existing profiles were not changed.');
   if (await engine.host.running(e)) throw new Error('Quit the application before importing profiles.');
   await engine.validateEntry(e);
   if (roots[0] === roots[1]) throw new Error('Choose two different source folders.');
@@ -56,7 +57,7 @@ export async function importExistingPair(engine: Engine, id: string, roots: [str
       if (await digestPaths(e.paths.map((_, j) => path.join(dir, String(j)))) !== selectedDigests[i]) throw new Error('A copied source profile did not verify. Active files were not changed.');
       imported.push({ name: i === 0 ? 'Personal' : 'School', ...snapshot });
     }
-    receipt = { version: 1, entryId: id, roots, sourceDigests, selectedDigests, imported: imported as [Profile, Profile], originalActive: e.active, beforeLive, previousState, phase: 'staged' };
+    receipt = { version: 1, entryId: id, roots, sourceDigests, selectedDigests, imported: imported as [Profile, Profile], originalActive: e.active as 0 | 1, beforeLive, previousState, phase: 'staged' };
     await fs.mkdir(path.dirname(receiptFile), { recursive: true, mode: 0o700 }); await atomicJSON(receiptFile, receipt);
   }
   for (let i = 0; i < 2; i++) if (await digestPaths([roots[i]]) !== receipt.sourceDigests[i]) throw new Error('A source profile changed during import. Originals are retained; import is paused.');

@@ -45,3 +45,13 @@ test('a running app blocks import before changing files', async () => {
   try { f.engine.host.running = async () => true; await expect(importExistingPair(f.engine, f.e.id, f.roots, f.receipt)).rejects.toThrow('Quit'); expect(await fs.readFile(path.join(f.data, 'BambuStudio.conf'), 'utf8')).toBe('recent-live'); }
   finally { await fs.rm(f.base, { recursive: true, force: true }); }
 });
+test('pair import refuses expanded profiles without changing their state or live files', async () => {
+  const f = await fixture();
+  try {
+    await f.engine.addProfile(f.e.id, 'Third');
+    const before = await fs.readFile(f.engine.stateFile);
+    await expect(importExistingPair(f.engine, f.e.id, f.roots, f.receipt)).rejects.toThrow('exactly two');
+    expect(await fs.readFile(f.engine.stateFile)).toEqual(before);
+    expect(await fs.readFile(path.join(f.data, 'BambuStudio.conf'), 'utf8')).toBe('recent-live');
+  } finally { await fs.rm(f.base, { recursive: true, force: true }); }
+});

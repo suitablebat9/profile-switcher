@@ -1,6 +1,6 @@
 # Profile Switcher
 
-Profile Switcher is a macOS app for keeping two saved local setups of a compatible application. It saves the active settings, restores the other profile, and reopens the app without switching macOS accounts.
+Profile Switcher is a macOS app for keeping saved local setups of a compatible application, with no built-in limit on profile count. It saves the active settings, restores the selected profile, and reopens the app without switching macOS accounts.
 
 ![Profile Switcher showing two profiles with sample data](docs/images/profile-switcher.png)
 
@@ -27,7 +27,11 @@ Quit any installed copy before running from source. Development and installed co
 ## Use
 
 1. Click **Add app** and choose an installed application.
-2. Name the two profiles and review the detected settings files or folders. **Add location** selects additional app-specific data inside `~/Library/Application Support` or `~/Library/Caches`.
+2. Name the initial profiles and review the detected settings files or folders. **Add location** selects additional app-specific data inside `~/Library/Application Support` or `~/Library/Caches`.
+
+Use **Add profile** in the application or menu bar to create more profiles. Each starts fresh; creating it leaves the current profile and live files unchanged. All profiles appear in the list and menu bar. Storage use grows with the selected app data and retained snapshots.
+
+Existing pairs load unchanged. Once profiles are added, the database uses version 2 so older releases refuse to open it rather than mishandle additional profiles. Keep the current app version when using expanded profiles. The legacy Personal / School import command supports pair-only entries and refuses expanded entries without changing them.
 3. Confirm setup. The first profile keeps the current settings; the second starts empty.
 4. Click **Switch** beside the other profile. Save any open documents when the app asks, then let it quit and reopen.
 

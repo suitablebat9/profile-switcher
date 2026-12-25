@@ -46,14 +46,17 @@ async function showTray() {
   const entry = matchingApp(engine?.state.apps || [], current);
   const locked = mutation || engine?.busy || !!fatal;
   const items: Electron.MenuItemConstructorOptions[] = [{ label: current?.name || 'No active application', enabled: false }];
-  if (entry) for (const [i, profile] of entry.profiles.entries()) items.push({ label: profile.name, type: 'checkbox', checked: entry.active === i, enabled: !locked && entry.active !== i, click: () => void trayAction(async () => { const m = await metadata(entry.appPath); if (m.bundleId !== entry.bundleId) throw new Error('The app identity changed.'); if (await confirmSwitch(entry, i)) { const result = await engine.switch(entry.id, i as 0 | 1); if (!result.launched) throw new Error(result.message); } }) });
+  if (entry) {
+    for (const [i, profile] of entry.profiles.entries()) items.push({ label: profile.name, type: 'checkbox', checked: entry.active === i, enabled: !locked && entry.active !== i, click: () => void trayAction(async () => { const m = await metadata(entry.appPath); if (m.bundleId !== entry.bundleId) throw new Error('The app identity changed.'); if (await confirmSwitch(entry, i)) { const result = await engine.switch(entry.id, i); if (!result.launched) throw new Error(result.message); } }) });
+    items.push({ label: 'Add profile…', enabled: !locked, click: () => { if (mutation || engine?.busy || fatal) return; win.show(); win.focus(); win.webContents.send('new-profile', entry.id); } });
+  }
   else if (current) { const target = current; items.push({ label: 'Create profiles…', enabled: !locked, click: () => void trayAction(async () => { const draft = await prepareApp(target.appPath); win.show(); win.focus(); win.webContents.send('setup-app', draft); }) }); }
   items.push({ type: 'separator' }, { label: 'Open Profile Switcher', click: () => { win.show(); win.focus(); } }, { label: 'Quit Profile Switcher', enabled: !locked, click: () => app.quit() });
   const menu = Menu.buildFromTemplate(items);
   tray.popUpContextMenu(menu);
   if (testMode && process.argv.some(arg => ['--tray-check', '--tray-create-check'].includes(arg))) {
     console.log('Native tray fixture:', JSON.stringify(menu.items.map(i => ({label:i.label,enabled:i.enabled,checked:i.checked}))));
-    setTimeout(() => { tray.closeContextMenu(); const item = menu.items.find(i => (i.type === 'checkbox' && i.enabled) || i.label === 'Create profiles…'); item?.click(item, win, {} as any); }, 1000);
+    setTimeout(() => { tray.closeContextMenu(); const item = menu.items.filter(i => i.type === 'checkbox' && i.enabled).at(-1) || menu.items.find(i => i.label === 'Create profiles…'); item?.click(item, win, {} as any); }, 1000);
   }
 }
 async function metadata(appPath: string) {
@@ -146,13 +149,15 @@ function handlers() {
     return view();
   }, true);
   route('switch', async (id: string, target: number) => {
-    if (typeof id !== 'string' || ![0, 1].includes(target)) throw new Error('Invalid profile.');
+    if (typeof id !== 'string' || !Number.isSafeInteger(target)) throw new Error('Invalid profile.');
     const e = engine.get(id);
+    if (target < 0 || target >= e.profiles.length) throw new Error('Invalid profile.');
     const m = await metadata(e.appPath); if (m.bundleId !== e.bundleId) throw new Error('The app identity changed. Switching was blocked.');
     if (target === e.active || !await confirmSwitch(e, target)) return null;
-    const result = await engine.switch(id, target as 0 | 1); return { ...result, state: await view() };
+    const result = await engine.switch(id, target); return { ...result, state: await view() };
   }, true);
   route('rename', async (id: string, names: string[]) => { if (typeof id !== 'string' || !Array.isArray(names) || names.some(n => typeof n !== 'string')) throw new Error('Invalid names.'); await engine.rename(id, names); return view(); }, true);
+  route('add-profile', async (id: string, name: string) => { if (typeof id !== 'string' || typeof name !== 'string') throw new Error('Invalid profile details.'); await engine.addProfile(id, name); return view(); }, true);
   route('open-active', async (id: string) => { await host.launch(engine.get(id)); return null; }, true);
   route('backups', async () => { const error = await shell.openPath(root); if (error) throw new Error(error); return null; });
 }
@@ -167,6 +172,10 @@ else {
       if (testMode && !engine.state.apps.length) {
         const fake = path.join(library, 'Application Support', 'Demo Studio'); await fs.mkdir(fake, { recursive: true }); await fs.writeFile(path.join(fake, 'settings.json'), '{"theme":"personal"}');
         await engine.add({ name: 'Demo Studio', appPath: '/Applications/BambuStudio.app', bundleId: 'com.bambulab.bambu-studio', paths: [fake], names: ['Personal', 'Work'] });
+      }
+      if (testMode && process.argv.includes('--many-profiles')) {
+        const entry = engine.state.apps[0];
+        while (entry.profiles.length < 8) await engine.addProfile(entry.id, `Profile ${entry.profiles.length + 1}`);
       }
     } catch (e: any) { fatal = e.message; }
     const assets = path.join(app.getAppPath(), 'dist');

@@ -3,10 +3,10 @@ import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 
 export type Profile = { name: string; snapshot: string | null; savedAt: string | null };
-export type Entry = { id: string; name: string; appPath: string; bundleId: string; paths: string[]; profiles: [Profile, Profile]; active: 0 | 1; lastSwitched: string | null; compatibilityNote?: string };
-type State = { version: 1; apps: Entry[] };
+export type Entry = { id: string; name: string; appPath: string; bundleId: string; paths: string[]; profiles: Profile[]; active: number; lastSwitched: string | null; compatibilityNote?: string };
+type State = { version: 1 | 2; apps: Entry[] };
 type Item = { live: string; stage: string; backup: string; existed: boolean; installAttempted: boolean };
-type Journal = { entryId: string; target: 0 | 1; items: Item[]; phase: 'prepared' | 'committed' };
+type Journal = { entryId: string; target: number; previousActive?: number; items: Item[]; phase: 'prepared' | 'committed' };
 export interface Host { stop(app: Entry): Promise<void>; launch(app: Entry): Promise<void>; running(app: Entry): Promise<boolean>; }
 export const exists = async (p: string) => { try { await fs.lstat(p); return true; } catch (e: any) { if (e.code === 'ENOENT') return false; throw e; } };
 export async function atomicJSON(p: string, value: unknown) {
@@ -28,7 +28,8 @@ export class Engine {
     await fs.mkdir(this.root, { recursive: true, mode: 0o700 }); await fs.chmod(this.root, 0o700);
     if (await exists(this.stateFile)) {
       this.state = JSON.parse(await fs.readFile(this.stateFile, 'utf8'));
-      if (this.state.version !== 1 || !Array.isArray(this.state.apps)) throw new Error('Unsupported profile database. Your files have not been changed.');
+      if (![1, 2].includes(this.state.version) || !Array.isArray(this.state.apps)) throw new Error('Unsupported profile database. Your files have not been changed.');
+      for (const entry of this.state.apps) if (!Array.isArray(entry.profiles) || !entry.profiles.length || !Number.isSafeInteger(entry.active) || entry.active < 0 || entry.active >= entry.profiles.length) throw new Error('Invalid profile database. Your files have not been changed.');
     }
     await this.recover();
     return this;
@@ -86,33 +87,51 @@ export class Engine {
   async add(input: { name: string; appPath: string; bundleId: string; paths: string[]; names: string[]; compatibilityNote?: string }) {
     return this.exclusive(async () => {
       if (this.state.apps.some(a => a.appPath === input.appPath || a.bundleId === input.bundleId)) throw new Error('This application is already added.');
-      if (input.names.length !== 2 || input.names.some(n => !n.trim() || n.length > 40)) throw new Error('Give each profile a name, up to 40 characters.');
-      const entry: Entry = { id: randomUUID(), name: input.name, appPath: input.appPath, bundleId: input.bundleId, paths: input.paths.map(p => path.resolve(p)), active: 0, lastSwitched: null, profiles: input.names.map(name => ({ name: name.trim(), snapshot: null, savedAt: null })) as [Profile, Profile] };
+      if (!input.names.length || input.names.some(n => typeof n !== 'string' || !n.trim() || n.length > 40)) throw new Error('Give each profile a name, up to 40 characters.');
+      const entry: Entry = { id: randomUUID(), name: input.name, appPath: input.appPath, bundleId: input.bundleId, paths: input.paths.map(p => path.resolve(p)), active: 0, lastSwitched: null, profiles: input.names.map(name => ({ name: name.trim(), snapshot: null, savedAt: null })) };
       if (input.compatibilityNote) entry.compatibilityNote = input.compatibilityNote;
       await this.validateEntry(entry);
       await this.host.stop(entry);
       if (await this.host.running(entry)) throw new Error('The application is still running. No profile data was changed.');
       Object.assign(entry.profiles[0], await this.snapshot(entry));
+      const before = structuredClone(this.state);
       this.state.apps.push(entry);
-      try { await atomicJSON(this.stateFile, this.state); } catch (e) { this.state.apps.pop(); throw e; }
+      if (entry.profiles.length !== 2) this.state.version = 2;
+      try { await atomicJSON(this.stateFile, this.state); } catch (e) { this.state = before; throw e; }
       return entry;
     });
   }
   async rename(id: string, names: string[]) {
     return this.exclusive(async () => {
       const entry = this.get(id);
-      if (names.length !== 2 || names.some(n => !n.trim() || n.length > 40)) throw new Error('Give both profiles a name, up to 40 characters.');
+      if (names.length !== entry.profiles.length || names.some(n => typeof n !== 'string' || !n.trim() || n.length > 40)) throw new Error('Give each profile a name, up to 40 characters.');
       const before = structuredClone(this.state);
       entry.profiles.forEach((p, i) => { p.name = names[i].trim(); });
       try { await atomicJSON(this.stateFile, this.state); } catch (e) { this.state = before; throw e; }
     });
   }
   get(id: string) { const e = this.state.apps.find(a => a.id === id); if (!e) throw new Error('Application not found.'); return e; }
+  async addProfile(id: string, name: string) {
+    return this.exclusive(async () => {
+      if (await exists(this.journalFile)) await this.recover();
+      const entry = this.get(id);
+      if (typeof name !== 'string' || !name.trim() || name.length > 40) throw new Error('Give the profile a name, up to 40 characters.');
+      const before = structuredClone(this.state);
+      entry.profiles.push({ name: name.trim(), snapshot: null, savedAt: null });
+      this.state.version = 2;
+      try { await atomicJSON(this.stateFile, this.state); } catch (error) { this.state = before; throw error; }
+      return entry;
+    });
+  }
   async recover() {
     if (!await exists(this.journalFile)) return;
     const j: Journal = JSON.parse(await fs.readFile(this.journalFile, 'utf8'));
     const entry = this.get(j.entryId);
     if (await this.host.running(entry)) throw new Error('A switch was interrupted and the affected app is running. Quit that app and reopen Profile Switcher to recover safely.');
+    const validIndex = (value: unknown): value is number => Number.isSafeInteger(value) && (value as number) >= 0 && (value as number) < entry.profiles.length;
+    if (!validIndex(j.target)) throw new Error('Invalid recovery profile. No files changed.');
+    const previousActive = j.previousActive ?? (entry.profiles.length === 2 ? (j.target === 0 ? 1 : 0) : undefined);
+    if (!validIndex(previousActive) || previousActive === j.target) throw new Error('Invalid previous recovery profile. No files changed.');
     await this.validateEntry(entry);
     // Journal values must match known paths; never trust arbitrary paths from a damaged journal.
     if (j.items.length !== entry.paths.length) throw new Error('Invalid recovery journal. No files changed.');
@@ -127,17 +146,17 @@ export class Engine {
         } else if (!x.existed && x.installAttempted) await fs.rm(x.live, { recursive: true, force: true });
       }
       // The old state file remains authoritative until the commit journal is durable.
-      if (entry.active === j.target) { entry.active = j.target === 0 ? 1 : 0; await atomicJSON(this.stateFile, this.state); }
+      if (entry.active === j.target) { entry.active = previousActive; await atomicJSON(this.stateFile, this.state); }
       this.recoveryMessage = 'Recovered the previous profile after an interrupted switch.';
     }
     for (const x of j.items) { await fs.rm(x.stage, { recursive: true, force: true }); await fs.rm(x.backup, { recursive: true, force: true }); }
     await fs.rm(this.journalFile);
   }
-  async switch(id: string, target: 0 | 1) {
+  async switch(id: string, target: number) {
     return this.exclusive(async () => {
-      if (target !== 0 && target !== 1) throw new Error('Invalid profile.');
       if (await exists(this.journalFile)) await this.recover();
       const e = this.get(id);
+      if (!Number.isSafeInteger(target) || target < 0 || target >= e.profiles.length) throw new Error('Invalid profile.');
       if (e.active === target) return { launched: false, message: 'This profile is already active.' };
       await this.validateEntry(e);
       await this.host.stop(e);
@@ -154,7 +173,7 @@ export class Engine {
         present = m.present;
       }
       const token = randomUUID();
-      const j: Journal = { entryId: id, target, phase: 'prepared', items: [] };
+      const j: Journal = { entryId: id, target, previousActive: e.active, phase: 'prepared', items: [] };
       try {
         for (let i = 0; i < e.paths.length; i++) {
           const live = e.paths[i], parent = path.dirname(live);

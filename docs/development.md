@@ -44,4 +44,4 @@ Keep test data synthetic. Do not attach application snapshots, authentication fi
 
 Keep the profile list dominant and secondary controls in the bottom toolbar. Use the platform system font, opaque dark surfaces, readable light text, and a restrained active accent. Routine labels should name an app, a profile, a state, or an action. Put compatibility and recovery detail where it helps someone make a decision.
 
-Check the empty view, two-profile view, long names, long data-location lists, errors, keyboard focus, reduced motion, and minimum window size when changing the interface. Setup actions remain outside the scrollable dialog body.
+Check the empty view, many-profile view, long names, long data-location lists, errors, keyboard focus, reduced motion, and minimum window size when changing the interface. Setup and rename actions remain outside the scrollable dialog body.
