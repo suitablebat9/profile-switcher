@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.0 — 2026-12-24
+<!-- release: 80fe8f8e28a1f7d5a91304c2ac50e18157192d3b -->
+
+Add foreground-aware menu bar switching and preselected profile setup (ISC-29–ISC-32). Publish the download site through its available hosted URL.
+
 ## 1.1.1 — 2026-12-24
 <!-- release: 00d6a882912d4cee90c42301787ffb37dd476093 -->
 

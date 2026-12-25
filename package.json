@@ -1,7 +1,7 @@
 {
   "name": "profile-switcher",
   "productName": "Profile Switcher",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "private": true,
   "type": "module",
   "main": "dist/main.cjs",
