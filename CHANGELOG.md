@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.0 — 2026-12-24
+<!-- release: 28491173193badb573dd25f5e90095d77f3a409b -->
+
+Remove the two-profile limit; add fresh profiles from the window and menu bar, retain existing pairs, and recover interrupted switches to their actual previous profile (ISC-33–ISC-36).
+
 ## 1.2.1 — 2026-12-24
 <!-- release: 30d49321a1c43b6383c5d226f268006be6a8fed4 -->
 
