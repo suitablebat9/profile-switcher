@@ -1,4 +1,7 @@
 node_modules/
+site/public/
+site/host-dist/
+.cloudflare/
 dist/
 release/
 work/
